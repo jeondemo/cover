@@ -110,11 +110,12 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.55; font-size: 14
 .banner { margin-top: auto; background: #111; color: #fff; height: 17mm; display: flex; align-items: center; padding: 0 7mm; }
 .banner span { display: block; width: 100%; font-size: 6.6mm; font-weight: 700; }
 
-#printArea { display: none; }
+#printArea { position: absolute; left: -100000px; top: 0; }
+#printArea .sheet { zoom: 1; }
 @media print {
   body { background: #fff; }
   body > *:not(#printArea) { display: none !important; }
-  #printArea { display: block; }
+  #printArea { position: static; left: auto; }
   #printArea .sheet { zoom: 1; break-after: page; page-break-after: always; }
   #printArea .sheet:last-child { break-after: auto; page-break-after: auto; }
 }
@@ -506,8 +507,12 @@ function buildPrint() {
   $('printArea').innerHTML = selected().map(sheetHTML).join('');
   fitIn($('printArea'));
 }
-$('print').addEventListener('click', () => { buildPrint(); window.print(); });
-window.addEventListener('beforeprint', buildPrint);
+$('print').addEventListener('click', async () => {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  buildPrint();
+  window.print();
+});
+window.addEventListener('beforeprint', () => { if (!$('printArea').innerHTML) buildPrint(); });
 window.addEventListener('afterprint', () => { $('printArea').innerHTML = ''; });
 
 $('tpl').addEventListener('click', () => {
