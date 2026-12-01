@@ -248,11 +248,14 @@ const fmtCode = (v) => { const s = String(v ?? '').trim(); return /^\d$/.test(s)
 const gradeNum = (g) => { const m = String(g ?? '').match(/\d/); return m ? m[0] : ''; };
 
 function seat(r) {
-  const cnt = String(r.count ?? '').trim();
-  if (cnt && !/전원|전체/.test(cnt)) { const n = cnt.replace(/[^\d]/g, ''); return { lab: '응시 인원', val: n ? `${n}명` : cnt }; }
   const g = gradeNum(r.grade);
-  const range = String(r.cls || '').trim() || ($('c' + g) ? $('c' + g).value : '');
-  return { lab: '반', val: fmtClass(range) };
+  const range = fmtClass(String(r.cls || '').trim() || ($('c' + g) ? $('c' + g).value : ''));
+  const cnt = String(r.count ?? '').trim();
+  if (cnt && !/전원|전체/.test(cnt)) {
+    const n = cnt.replace(/[^\d]/g, '');
+    return { lab: '반', val: `${range} 선택(${n ? n + '명' : cnt})`.trim() };
+  }
+  return { lab: '반', val: range };
 }
 function view(r) {
   const s = seat(r), o = r.ov;
